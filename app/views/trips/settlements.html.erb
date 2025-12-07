@@ -1,0 +1,78 @@
+<div class="mb-4">
+  <%= link_to @trip, class: "btn btn-outline-secondary" do %>
+    <i class="bi bi-arrow-left"></i> Back to Trip
+  <% end %>
+</div>
+
+<h1><i class="bi bi-arrow-left-right"></i> Settlements for <%= @trip.name %></h1>
+
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="mb-0"><i class="bi bi-calculator"></i> Balance Summary</h5>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Participant</th>
+            <th class="text-end">Total Spent</th>
+            <th class="text-end">Total Owed</th>
+            <th class="text-end">Net Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @participants.each do |participant| %>
+            <tr>
+              <td><strong><%= participant.name %></strong></td>
+              <td class="text-end">$<%= sprintf("%.2f", @spent[participant.id] || 0) %></td>
+              <td class="text-end">$<%= sprintf("%.2f", @owed[participant.id] || 0) %></td>
+              <td class="text-end">
+                <% balance = (@spent[participant.id] || 0) - (@owed[participant.id] || 0) %>
+                <span class="<%= balance >= 0 ? 'text-success' : 'text-danger' %>">
+                  <%= balance >= 0 ? '+' : '' %>$<%= sprintf("%.2f", balance) %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% if @settlements.any? %>
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0"><i class="bi bi-check-circle"></i> Recommended Settlements</h5>
+    </div>
+    <div class="card-body">
+      <p class="text-muted">To settle all debts with the minimum number of transactions, make these payments:</p>
+      <div class="list-group">
+        <% @settlements.each_with_index do |transaction, index| %>
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-1">
+                  <span class="badge bg-secondary me-2"><%= index + 1 %></span>
+                  <strong><%= transaction[:from].name %></strong> 
+                  <i class="bi bi-arrow-right mx-2"></i>
+                  <strong><%= transaction[:to].name %></strong>
+                </h6>
+                <p class="mb-0 text-muted">Payment to settle debt</p>
+              </div>
+              <div class="text-end">
+                <h4 class="mb-0 text-primary">$<%= sprintf("%.2f", transaction[:amount]) %></h4>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> All expenses are already balanced! No settlements needed.
+  </div>
+<% end %>
+

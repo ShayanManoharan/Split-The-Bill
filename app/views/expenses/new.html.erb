@@ -1,0 +1,132 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= link_to @trip, class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="bi bi-arrow-left"></i> Back to Trip
+          <% end %>
+        </div>
+        <h2 class="mb-4"><i class="bi bi-receipt"></i> Add Expense</h2>
+
+        <%= form_with model: [@trip, @expense], local: true, id: "expense-form" do |f| %>
+          <% if @expense.errors.any? %>
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                <% @expense.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= f.label :description, class: "form-label" %>
+            <%= f.text_field :description, class: "form-control", required: true, autofocus: true, placeholder: "e.g., Dinner at restaurant" %>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <%= f.label :amount, class: "form-label" %>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <%= f.number_field :amount, class: "form-control", step: "0.01", min: "0.01", required: true, id: "expense-amount" %>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <%= f.label :date, class: "form-label" %>
+              <%= f.date_field :date, class: "form-control", required: true %>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :paid_by_id, "Paid By", class: "form-label" %>
+            <%= f.select :paid_by_id, 
+                options_from_collection_for_select(@participants, :id, :name, @expense.paid_by_id),
+                { prompt: "Select participant" }, 
+                { class: "form-select", required: true } %>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Shared By <span class="text-muted">(select all who share this expense)</span></label>
+            <div id="participant-checkboxes" class="border rounded p-3">
+              <% if @participants.any? %>
+                <% @participants.each do |participant| %>
+                  <div class="form-check mb-2">
+                    <%= check_box_tag "shared_by_ids[]", participant.id, false, 
+                        class: "form-check-input participant-checkbox", 
+                        id: "participant_#{participant.id}" %>
+                    <%= label_tag "participant_#{participant.id}", participant.name, class: "form-check-label" %>
+                  </div>
+                <% end %>
+              <% else %>
+                <p class="text-muted">No participants yet. Please add participants first.</p>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Interactive Cost Split Display -->
+          <div id="cost-split-display" class="card bg-light mb-3" style="display: none;">
+            <div class="card-body">
+              <h6 class="card-title"><i class="bi bi-calculator"></i> Cost Split Preview</h6>
+              <div id="split-details"></div>
+              <div class="mt-2">
+                <strong>Total: $<span id="total-amount">0.00</span></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <%= link_to "Cancel", @trip, class: "btn btn-outline-secondary" %>
+            <%= f.submit "Add Expense", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const amountInput = document.getElementById('expense-amount');
+    const checkboxes = document.querySelectorAll('.participant-checkbox');
+    const costSplitDisplay = document.getElementById('cost-split-display');
+    const splitDetails = document.getElementById('split-details');
+    const totalAmount = document.getElementById('total-amount');
+
+    function updateCostSplit() {
+      const amount = parseFloat(amountInput.value) || 0;
+      const checkedBoxes = Array.from(checkboxes).filter(cb => cb.checked);
+      const count = checkedBoxes.length;
+
+      if (amount > 0 && count > 0) {
+        const perPerson = amount / count;
+        let html = '<ul class="list-unstyled mb-0">';
+        
+        checkedBoxes.forEach(function(checkbox) {
+          const label = checkbox.nextElementSibling.textContent;
+          html += `<li><strong>${label}:</strong> $${perPerson.toFixed(2)}</li>`;
+        });
+        
+        html += '</ul>';
+        splitDetails.innerHTML = html;
+        totalAmount.textContent = amount.toFixed(2);
+        costSplitDisplay.style.display = 'block';
+      } else {
+        costSplitDisplay.style.display = 'none';
+      }
+    }
+
+    amountInput.addEventListener('input', updateCostSplit);
+    amountInput.addEventListener('change', updateCostSplit);
+    
+    checkboxes.forEach(function(checkbox) {
+      checkbox.addEventListener('change', updateCostSplit);
+    });
+
+    // Initial update
+    updateCostSplit();
+  });
+</script>
+

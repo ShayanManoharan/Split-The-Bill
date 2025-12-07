@@ -1,0 +1,43 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><i class="bi bi-calendar-event"></i> My Trips</h1>
+  <%= link_to new_trip_path, class: "btn btn-primary" do %>
+    <i class="bi bi-plus-circle"></i> New Trip
+  <% end %>
+</div>
+
+<% if @trips.any? %>
+  <div class="row">
+    <% @trips.each do |trip| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title"><%= trip.name %></h5>
+            <p class="card-text text-muted">
+              <i class="bi bi-calendar"></i> 
+              <%= trip.start_date.strftime("%b %d, %Y") %> - 
+              <%= trip.end_date.strftime("%b %d, %Y") %>
+            </p>
+            <p class="card-text">
+              <small class="text-muted">
+                <i class="bi bi-people"></i> <%= trip.participants.count %> participants<br>
+                <i class="bi bi-receipt"></i> <%= trip.expenses.count %> expenses
+              </small>
+            </p>
+          </div>
+          <div class="card-footer bg-transparent">
+            <%= link_to "View Details", trip, class: "btn btn-sm btn-primary" %>
+            <%= link_to "Edit", edit_trip_path(trip), class: "btn btn-sm btn-outline-secondary" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="text-center py-5">
+    <i class="bi bi-calendar-x" style="font-size: 4rem; color: #ccc;"></i>
+    <h3 class="mt-3 text-muted">No trips yet</h3>
+    <p class="text-muted">Create your first trip to start tracking expenses!</p>
+    <%= link_to "Create Your First Trip", new_trip_path, class: "btn btn-primary btn-lg" %>
+  </div>
+<% end %>
+

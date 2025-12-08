@@ -36,8 +36,12 @@ class ParticipantsController < ApplicationController
   end
   
   def destroy
-    @participant.destroy
-    redirect_to @trip, notice: "Participant removed successfully!"
+    if @participant.expenses.exists?
+      redirect_to @trip, alert: "Cannot delete participant with assigned expenses."
+    else
+      @participant.destroy
+      redirect_to @trip, notice: "Participant removed."
+    end
   end
   
   private

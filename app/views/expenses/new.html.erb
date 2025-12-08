@@ -10,15 +10,7 @@
         <h2 class="mb-4"><i class="bi bi-receipt"></i> Add Expense</h2>
 
         <%= form_with model: [@trip, @expense], local: true, id: "expense-form" do |f| %>
-          <% if @expense.errors.any? %>
-            <div class="alert alert-danger">
-              <ul class="mb-0">
-                <% @expense.errors.full_messages.each do |message| %>
-                  <li><%= message %></li>
-                <% end %>
-              </ul>
-            </div>
-          <% end %>
+          <%= render "shared/errors", object: @expense %>
 
           <div class="mb-3">
             <%= f.label :description, class: "form-label" %>
@@ -30,7 +22,7 @@
               <%= f.label :amount, class: "form-label" %>
               <div class="input-group">
                 <span class="input-group-text">$</span>
-                <%= f.number_field :amount, class: "form-control", step: "0.01", min: "0.01", required: true, id: "expense-amount" %>
+                <%= f.number_field :amount, class: "form-control", step: "0.01", min: "0.01", required: true, id: "expense_amount" %>
               </div>
             </div>
 
@@ -55,7 +47,7 @@
                 <% @participants.each do |participant| %>
                   <div class="form-check mb-2">
                     <%= check_box_tag "shared_by_ids[]", participant.id, false, 
-                        class: "form-check-input participant-checkbox", 
+                        class: "form-check-input participant-checkbox share-checkbox", 
                         id: "participant_#{participant.id}" %>
                     <%= label_tag "participant_#{participant.id}", participant.name, class: "form-check-label" %>
                   </div>
@@ -67,13 +59,9 @@
           </div>
 
           <!-- Interactive Cost Split Display -->
-          <div id="cost-split-display" class="card bg-light mb-3" style="display: none;">
-            <div class="card-body">
-              <h6 class="card-title"><i class="bi bi-calculator"></i> Cost Split Preview</h6>
-              <div id="split-details"></div>
-              <div class="mt-2">
-                <strong>Total: $<span id="total-amount">0.00</span></strong>
-              </div>
+          <div class="mb-3">
+            <div id="calculatedShare" class="text-muted mb-2">
+              $0.00 per person
             </div>
           </div>
 
@@ -87,46 +75,4 @@
   </div>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const amountInput = document.getElementById('expense-amount');
-    const checkboxes = document.querySelectorAll('.participant-checkbox');
-    const costSplitDisplay = document.getElementById('cost-split-display');
-    const splitDetails = document.getElementById('split-details');
-    const totalAmount = document.getElementById('total-amount');
-
-    function updateCostSplit() {
-      const amount = parseFloat(amountInput.value) || 0;
-      const checkedBoxes = Array.from(checkboxes).filter(cb => cb.checked);
-      const count = checkedBoxes.length;
-
-      if (amount > 0 && count > 0) {
-        const perPerson = amount / count;
-        let html = '<ul class="list-unstyled mb-0">';
-        
-        checkedBoxes.forEach(function(checkbox) {
-          const label = checkbox.nextElementSibling.textContent;
-          html += `<li><strong>${label}:</strong> $${perPerson.toFixed(2)}</li>`;
-        });
-        
-        html += '</ul>';
-        splitDetails.innerHTML = html;
-        totalAmount.textContent = amount.toFixed(2);
-        costSplitDisplay.style.display = 'block';
-      } else {
-        costSplitDisplay.style.display = 'none';
-      }
-    }
-
-    amountInput.addEventListener('input', updateCostSplit);
-    amountInput.addEventListener('change', updateCostSplit);
-    
-    checkboxes.forEach(function(checkbox) {
-      checkbox.addEventListener('change', updateCostSplit);
-    });
-
-    // Initial update
-    updateCostSplit();
-  });
-</script>
 

@@ -10,15 +10,7 @@
         <h2 class="mb-4"><i class="bi bi-person-plus"></i> Add Participant</h2>
 
         <%= form_with model: [@trip, @participant], local: true do |f| %>
-          <% if @participant.errors.any? %>
-            <div class="alert alert-danger">
-              <ul class="mb-0">
-                <% @participant.errors.full_messages.each do |message| %>
-                  <li><%= message %></li>
-                <% end %>
-              </ul>
-            </div>
-          <% end %>
+          <%= render "shared/errors", object: @participant %>
 
           <div class="mb-3">
             <%= f.label :name, "Participant Name", class: "form-label" %>

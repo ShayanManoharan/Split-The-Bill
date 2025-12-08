@@ -2,7 +2,7 @@ class TripsController < ApplicationController
   before_action :set_trip, only: [:show, :edit, :update, :destroy, :settlements]
   
   def index
-    @trips = current_user.trips.order(created_at: :desc)
+    @trips = current_user.trips
   end
   
   def show
@@ -40,7 +40,7 @@ class TripsController < ApplicationController
   
   def destroy
     @trip.destroy
-    redirect_to trips_path, notice: "Trip deleted successfully!"
+    redirect_to trips_path, notice: "Trip deleted."
   end
   
   def settlements

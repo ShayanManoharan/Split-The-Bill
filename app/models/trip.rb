@@ -48,37 +48,69 @@ class Trip < ApplicationRecord
     spent = total_spent_per_participant
     owed = total_owed_per_participant
     
+    # Calculate net balances for each participant
     balances = {}
     participants.each do |participant|
       balances[participant.id] = (spent[participant.id] || 0.0) - (owed[participant.id] || 0.0)
     end
     
-    creditors = balances.select { |_, balance| balance > 0 }.sort_by { |_, balance| -balance }
-    debtors = balances.select { |_, balance| balance < 0 }.sort_by { |_, balance| balance }
+    # Create working balances that we'll modify
+    working_balances = balances.dup
+    
+    # Separate into payers (negative balance) and receivers (positive balance)
+    # Sort by absolute value (largest debts/credits first)
+    payers = participants.select { |p| working_balances[p.id] < -0.0001 }
+                         .sort_by { |p| working_balances[p.id] }
+    
+    receivers = participants.select { |p| working_balances[p.id] > 0.0001 }
+                            .sort_by { |p| -working_balances[p.id] }
     
     transactions = []
     
-    debtors.each do |debtor_id, debtor_balance|
-      remaining_debt = -debtor_balance
+    # Two-pointer approach: match payers with receivers
+    payer_index = 0
+    receiver_index = 0
+    
+    while payer_index < payers.length && receiver_index < receivers.length
+      payer = payers[payer_index]
+      receiver = receivers[receiver_index]
       
-      creditors.each do |creditor_id, creditor_balance|
-        break if remaining_debt <= 0.0001
-        
-        if creditor_balance > 0.0001
-          payment = [remaining_debt, creditor_balance].min
-          
-          debtor = participants.find(debtor_id)
-          creditor = participants.find(creditor_id)
-          
-          transactions << {
-            from: debtor,
-            to: creditor,
-            amount: payment.round(2)
-          }
-          
-          remaining_debt -= payment
-          balances[creditor_id] -= payment
-        end
+      payer_balance = working_balances[payer.id]
+      receiver_balance = working_balances[receiver.id]
+      
+      # Skip if either is already settled (shouldn't happen, but safety check)
+      if payer_balance >= -0.0001
+        payer_index += 1
+        next
+      end
+      
+      if receiver_balance <= 0.0001
+        receiver_index += 1
+        next
+      end
+      
+      # Calculate payment amount (minimum of what payer owes and what receiver is owed)
+      payment_amount = [-payer_balance, receiver_balance].min
+      
+      # Create transaction
+      transactions << {
+        from: payer,
+        to: receiver,
+        amount: payment_amount.round(2)
+      }
+      
+      # Update working balances
+      working_balances[payer.id] += payment_amount
+      working_balances[receiver.id] -= payment_amount
+      
+      # Move to next payer if this payer is fully settled
+      if working_balances[payer.id] >= -0.0001
+        payer_index += 1
+      end
+      
+      # Move to next receiver if this receiver is fully settled
+      if working_balances[receiver.id] <= 0.0001
+        receiver_index += 1
       end
     end
     

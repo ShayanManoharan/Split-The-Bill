@@ -33,8 +33,11 @@
                 </a>
               </li>
               <li class="nav-item">
-                <%= link_to session_path, method: :delete, data: { "turbo-method": :delete }, class: "nav-link" do %>
-                  Logout
+                <%= button_to session_path, method: :delete, 
+                    class: "btn btn-link nav-link text-decoration-none border-0 bg-transparent p-0", 
+                    style: "color: rgba(255,255,255,.55) !important; box-shadow: none;",
+                    form: { style: "display: inline;" } do %>
+                  <i class="bi bi-box-arrow-right"></i> Logout
                 <% end %>
               </li>
             </ul>

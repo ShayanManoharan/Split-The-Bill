@@ -28,12 +28,14 @@
             <% @participants.each do |participant| %>
               <li class="list-group-item d-flex justify-content-between align-items-center participant-item">
                 <span><%= participant.name %></span>
-                <div>
+                <div class="d-flex gap-2">
                   <%= link_to edit_trip_participant_path(@trip, participant), class: "btn btn-sm btn-outline-secondary" do %>
                     <i class="bi bi-pencil"></i>
                   <% end %>
-                  <%= link_to trip_participant_path(@trip, participant), method: :delete, 
-                      data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-sm btn-outline-danger" do %>
+                  <%= button_to trip_participant_path(@trip, participant), method: :delete, 
+                      data: { confirm: "Are you sure you want to delete this participant?" }, 
+                      class: "btn btn-sm btn-outline-danger", 
+                      form: { style: "display: inline-block; margin: 0;" } do %>
                     <i class="bi bi-trash"></i>
                   <% end %>
                 </div>

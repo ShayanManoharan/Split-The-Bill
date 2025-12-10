@@ -36,7 +36,11 @@ class ParticipantsController < ApplicationController
   end
   
   def destroy
-    if @participant.expenses.exists?
+    # Check if participant has any expenses (either as payer or through expense_shares)
+    has_expenses = @trip.expenses.where(paid_by_id: @participant.id).exists? || 
+                   @participant.expense_shares.exists?
+    
+    if has_expenses
       redirect_to @trip, alert: "Cannot delete participant with assigned expenses."
     else
       @participant.destroy

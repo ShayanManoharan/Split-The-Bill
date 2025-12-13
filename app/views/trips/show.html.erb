@@ -1,33 +1,37 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-start mb-5 pb-3 border-bottom">
   <div>
-    <h1><i class="bi bi-calendar-event"></i> <%= @trip.name %></h1>
-    <p class="text-muted">
+    <h1 class="mb-2"><i class="bi bi-calendar-event text-primary"></i> <%= @trip.name %></h1>
+    <p class="text-muted mb-0">
       <i class="bi bi-calendar"></i> 
       <%= @trip.start_date.strftime("%B %d, %Y") %> - 
       <%= @trip.end_date.strftime("%B %d, %Y") %>
     </p>
   </div>
-  <div>
+  <div class="d-flex gap-2">
     <%= link_to "Edit Trip", edit_trip_path(@trip), class: "btn btn-outline-secondary" %>
-    <%= link_to "Settlements", settlements_trip_path(@trip), class: "btn btn-success" %>
+    <%= link_to settlements_trip_path(@trip), class: "btn btn-success" do %>
+      <i class="bi bi-arrow-left-right"></i> Settlements
+    <% end %>
   </div>
 </div>
 
-<div class="row mb-4">
-  <div class="col-md-6 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <h5 class="card-title">
-          <i class="bi bi-people"></i> Participants
-          <%= link_to new_trip_participant_path(@trip), class: "btn btn-sm btn-primary float-end" do %>
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-people"></i> Participants</h5>
+          <%= link_to new_trip_participant_path(@trip), class: "btn btn-sm btn-light" do %>
             <i class="bi bi-plus"></i> Add
           <% end %>
-        </h5>
+        </div>
+      </div>
+      <div class="card-body">
         <% if @participants.any? %>
           <ul class="list-group list-group-flush participant-list">
             <% @participants.each do |participant| %>
               <li class="list-group-item d-flex justify-content-between align-items-center participant-item">
-                <span><%= participant.name %></span>
+                <span class="fw-medium"><%= participant.name %></span>
                 <div class="d-flex gap-2">
                   <%= link_to edit_trip_participant_path(@trip, participant), class: "btn btn-sm btn-outline-secondary" do %>
                     <i class="bi bi-pencil"></i>
@@ -49,31 +53,33 @@
     </div>
   </div>
 
-  <div class="col-md-6 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <h5 class="card-title">
-          <i class="bi bi-receipt"></i> Expenses
-          <%= link_to new_trip_expense_path(@trip), class: "btn btn-sm btn-primary float-end" do %>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-receipt"></i> Expenses</h5>
+          <%= link_to new_trip_expense_path(@trip), class: "btn btn-sm btn-light" do %>
             <i class="bi bi-plus"></i> Add
           <% end %>
-        </h5>
+        </div>
+      </div>
+      <div class="card-body">
         <% if @expenses.any? %>
           <ul class="list-group list-group-flush">
             <% @expenses.limit(5).each do |expense| %>
-              <li class="list-group-item">
-                <div class="d-flex justify-content-between">
-                  <div>
-                    <strong><%= expense.description %></strong><br>
+              <li class="list-group-item expense-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <strong class="d-block mb-1"><%= expense.description %></strong>
                     <small class="text-muted">
-                      <%= expense.date.strftime("%b %d") %> • 
-                      Paid by: <%= expense.paid_by.name %> • 
-                      Shared by: <%= expense.expense_shares.count %> people
+                      <i class="bi bi-calendar3"></i> <%= expense.date.strftime("%b %d") %> • 
+                      <i class="bi bi-person"></i> <%= expense.paid_by.name %> • 
+                      <i class="bi bi-people"></i> <%= expense.expense_shares.count %> <%= expense.expense_shares.count == 1 ? 'person' : 'people' %>
                     </small>
                   </div>
-                  <div>
-                    <strong>$<%= sprintf("%.2f", expense.amount) %></strong>
-                    <%= link_to edit_trip_expense_path(@trip, expense), class: "btn btn-sm btn-outline-secondary ms-2" do %>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-primary" style="font-size: 1.1rem;">$<%= sprintf("%.2f", expense.amount) %></span>
+                    <%= link_to edit_trip_expense_path(@trip, expense), class: "btn btn-sm btn-outline-secondary" do %>
                       <i class="bi bi-pencil"></i>
                     <% end %>
                   </div>
@@ -95,9 +101,9 @@
 </div>
 
 <% if @participants.any? && @expenses.any? %>
-  <div class="card mb-4">
-    <div class="card-header">
-      <h5 class="mb-0"><i class="bi bi-calculator"></i> Summary</h5>
+  <div class="card summary-card mb-5">
+    <div class="card-header summary-header">
+      <h5 class="mb-0"><i class="bi bi-calculator"></i> Financial Summary</h5>
     </div>
     <div class="card-body">
       <div class="table-responsive">
@@ -118,7 +124,7 @@
                 <td class="text-end">$<%= sprintf("%.2f", @owed[participant.id] || 0) %></td>
                 <td class="text-end">
                   <% balance = (@spent[participant.id] || 0) - (@owed[participant.id] || 0) %>
-                  <span class="<%= balance >= 0 ? 'text-success' : 'text-danger' %>">
+                  <span class="<%= balance >= 0 ? 'balance-positive' : 'balance-negative' %>">
                     <%= balance >= 0 ? '+' : '' %>$<%= sprintf("%.2f", balance) %>
                   </span>
                 </td>
@@ -131,7 +137,7 @@
   </div>
 
   <% if @settlements.any? %>
-    <div class="card mb-4">
+    <div class="card settlement-card mb-5">
       <div class="card-header bg-success text-white">
         <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Settlement Suggestions</h5>
       </div>

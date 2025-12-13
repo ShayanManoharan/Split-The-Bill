@@ -1,38 +1,40 @@
 <div class="row justify-content-center">
-  <div class="col-md-8">
+  <div class="col-md-9 col-lg-8">
     <div class="card shadow">
-      <div class="card-body p-4">
-        <div class="mb-3">
-          <%= link_to @trip, class: "btn btn-outline-secondary btn-sm" do %>
-            <i class="bi bi-arrow-left"></i> Back to Trip
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <%= link_to @trip, class: "btn btn-sm btn-light" do %>
+            <i class="bi bi-arrow-left"></i>
           <% end %>
+          <h5 class="mb-0"><i class="bi bi-receipt"></i> Add Expense</h5>
         </div>
-        <h2 class="mb-4"><i class="bi bi-receipt"></i> Add Expense</h2>
+      </div>
+      <div class="card-body p-4">
 
         <%= form_with model: [@trip, @expense], local: true, id: "expense-form" do |f| %>
           <%= render "shared/errors", object: @expense %>
 
-          <div class="mb-3">
+          <div class="mb-4">
             <%= f.label :description, class: "form-label" %>
             <%= f.text_field :description, class: "form-control", required: true, autofocus: true, placeholder: "e.g., Dinner at restaurant" %>
           </div>
 
-          <div class="row">
-            <div class="col-md-6 mb-3">
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
               <%= f.label :amount, class: "form-label" %>
               <div class="input-group">
-                <span class="input-group-text">$</span>
+                <span class="input-group-text bg-light border-end-0">$</span>
                 <%= f.number_field :amount, class: "form-control", step: "0.01", min: "0.01", required: true, id: "expense_amount" %>
               </div>
             </div>
 
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6">
               <%= f.label :date, class: "form-label" %>
               <%= f.date_field :date, class: "form-control", required: true %>
             </div>
           </div>
 
-          <div class="mb-3">
+          <div class="mb-4">
             <%= f.label :paid_by_id, "Paid By", class: "form-label" %>
             <%= f.select :paid_by_id, 
                 options_from_collection_for_select(@participants, :id, :name, @expense.paid_by_id),
@@ -40,9 +42,9 @@
                 { class: "form-select", required: true } %>
           </div>
 
-          <div class="mb-3">
+          <div class="mb-4">
             <label class="form-label">Shared By <span class="text-muted">(select all who share this expense)</span></label>
-            <div id="participant-checkboxes" class="border rounded p-3">
+            <div id="participant-checkboxes" class="border rounded p-3 bg-light">
               <% if @participants.any? %>
                 <% @participants.each do |participant| %>
                   <div class="form-check mb-2">
@@ -59,13 +61,19 @@
           </div>
 
           <!-- Interactive Cost Split Display -->
-          <div class="mb-3">
-            <div id="calculatedShare" class="text-muted mb-2">
-              $0.00 per person
+          <div class="mb-4 p-3 bg-primary-blue-light rounded border border-primary" style="background: var(--primary-blue-light);">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-calculator text-primary"></i>
+              <div>
+                <small class="text-muted d-block">Cost per person</small>
+                <div id="calculatedShare" class="fw-bold text-primary" style="font-size: 1.1rem;">
+                  $0.00 per person
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+          <div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
             <%= link_to "Cancel", @trip, class: "btn btn-outline-secondary" %>
             <%= f.submit "Add Expense", class: "btn btn-primary" %>
           </div>
